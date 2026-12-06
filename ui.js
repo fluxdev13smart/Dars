@@ -334,6 +334,9 @@ function bindSeek() {
     $('#tcur').textContent = ft(c); $('#trem').textContent = '-' + ft(d - c);
   });
   s.addEventListener('change', () => { Player.seek(s.value / 1000 * dur()); S.seeking = false; });
+  // if the touch is cancelled (e.g. a call comes in) the bar must not stay frozen
+  s.addEventListener('pointercancel', () => { S.seeking = false; updateTime(); });
+  s.addEventListener('blur', () => { S.seeking = false; });
 }
 function updateTime() {
   const tr = byId(S.cur);
