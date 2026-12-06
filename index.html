@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dars</title>
+<meta name="theme-color" content="#0a1215">
+<meta name="description" content="Your Arabic course audio, kept in order.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dars">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Figtree:wght@400..700&family=Fraunces:opsz,wght@9..144,400..700&family=Vazirmatn:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>
+  /* set language + theme before first paint so there is no flash */
+  try {
+    var s = JSON.parse(localStorage.getItem('dars.settings') || '{}');
+    var d = document.documentElement;
+    if (s.lang === 'fa') { d.lang = 'fa'; d.dir = 'rtl'; }
+    var th = s.theme || 'dark';
+    if (th === 'system') th = matchMedia('(prefers-color-scheme: light)').matches ? 'sand' : 'dark';
+    d.dataset.theme = ({ dark: 1, sand: 1, peach: 1 })[th] ? th : 'dark';
+  } catch (e) {}
+</script>
+</head>
+<body>
+<div id="app"><main id="view" tabindex="-1"></main></div>
+
+<div id="dock">
+  <div id="mini" class="glass" role="group"></div>
+  <nav id="tabs" class="glass" aria-label="Main"></nav>
+</div>
+
+<section id="player" aria-label="Player" aria-hidden="true"></section>
+
+<div id="scrim"></div>
+<div id="sheet" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<audio id="audio" preload="metadata" playsinline></audio>
+<input type="file" id="picker" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac,.wma,.amr" hidden>
+<input type="file" id="restorer" accept="application/json,.json" hidden>
+
+<script src="cover.js"></script>
+<script src="i18n.js"></script>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
