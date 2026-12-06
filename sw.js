@@ -1,5 +1,5 @@
 /* Dars service worker: works offline once opened. Your audio lives in IndexedDB, not here. */
-const VERSION = 'dars-v1';
+const VERSION = 'dars-v2';
 const SHELL = ['./', 'index.html', 'styles.css', 'cover.js', 'i18n.js', 'core.js', 'ui.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', e => {

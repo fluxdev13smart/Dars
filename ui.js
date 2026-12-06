@@ -458,6 +458,54 @@ picker.addEventListener('change', async () => {
   const bid = UI.bookId || await chooseBook();
   if (bid) runImport(files, bid);
 });
+const folderPicker = $('#folderPicker');
+async function addMenu() {
+  const items = [{ icon: 'plus', label: t('pick_files') }, { icon: 'folder', label: t('pick_folder') }];
+  const i = await menuSheet({ title: t('add_audio'), sub: t('pick_folder_hint'), items });
+  if (i === 0) picker.click();
+  else if (i === 1) folderPicker.click();
+}
+async function runImportMulti(groups) {
+  SH.lock = true;
+  const total = groups.reduce((n, g) => n + g.files.length, 0);
+  openSheet('<h3>' + t('add_audio') + '</h3><p class="sub" id="ipt">' + t('importing', { i: nf(0), n: nf(total) }) + '</p><div class="prog"><i id="ipb"></i></div>');
+  SH.lock = true;
+  let base = 0, added = 0, skipped = 0;
+  for (const g of groups) {
+    const r = await importFiles(g.files, g.bookId, (i) => {
+      const p = $('#ipt'), b = $('#ipb');
+      if (p) p.textContent = t('importing', { i: nf(base + i), n: nf(total) });
+      if (b) b.style.width = ((base + i) / total * 100) + '%';
+    });
+    added += r.added; skipped += r.skipped; base += g.files.length;
+  }
+  SH.lock = false;
+  closeSheet();
+  const msg = added === 1 ? t('added1') : t('added', { n: nf(added) });
+  toast(skipped ? msg + ' · ' + t('skipped', { n: nf(skipped) }) : msg);
+}
+folderPicker.addEventListener('change', async () => {
+  const files = [...folderPicker.files].filter(f => f.type.startsWith('audio/') || /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|wma|amr|mp4|webm)$/i.test(f.name));
+  folderPicker.value = '';
+  if (!files.length) { toast(t('nothing')); return; }
+  // inside a course: everything goes into that course
+  if (UI.bookId) { runImportMulti([{ files, bookId: UI.bookId }]); return; }
+  // from the library: one course per sub-folder (or one course named after the folder)
+  const byName = new Map();
+  for (const f of files) {
+    const parts = (f.webkitRelativePath || '').split('/');
+    const name = parts.length > 2 ? parts[1] : (parts[0] || t('default_course'));
+    if (!byName.has(name)) byName.set(name, []);
+    byName.get(name).push(f);
+  }
+  const groups = [];
+  for (const [name, fl] of byName) {
+    let b = S.books.find(x => x.name.toLowerCase() === name.toLowerCase());
+    if (!b) b = await addBook(name);
+    groups.push({ files: fl, bookId: b.id });
+  }
+  runImportMulti(groups);
+});
 restorer.addEventListener('change', async () => {
   const f = restorer.files[0];
   restorer.value = '';
@@ -567,7 +615,7 @@ const ACTIONS = {
   tab: el => setTab(el.dataset.v),
   'open-book': el => openBook(el.dataset.id),
   back: () => closeBook(),
-  add: () => picker.click(),
+  add: () => addMenu(),
   'book-menu': () => bookMenu(),
   filter: el => { UI.filter = el.dataset.v; renderView(true); },
   'play-row': el => rowPlay(el.dataset.id),
